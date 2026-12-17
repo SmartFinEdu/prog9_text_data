@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тема 3: Опрацювання текстових даних (Python)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Чітке згладжування шрифтів для максимальної читабельності на будь-якому екрані */
+        html {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .border-3 {
+            border-width: 3px;
+        }
+
+        /* Фіксовані в px розміри верхньої та нижньої панелей, щоб автомасштаб слайда не змінював їх */
+        #app-header {
+            padding: 8px 20px;
+            gap: 8px;
+            font-size: 16px;
+        }
+        #app-header .hdr-logo { width: 42px; height: 42px; border-radius: 10px; }
+        #app-header .hdr-logo svg { width: 32px; height: 32px; }
+        #app-header .hdr-title { font-size: 20px; line-height: 1.2; }
+        #app-header .hdr-student { font-size: 13px; }
+        #app-header .hdr-pill { font-size: 14px; padding: 4px 12px; border-radius: 10px; }
+        #app-header .hdr-ctrl { font-size: 14px; padding: 4px 8px; border-radius: 8px; }
+        #app-header .hdr-progress { height: 7px; margin-top: 2px; }
+
+        /* Сцена слайда з фіксованими полями для максимального корисного простору */
+        #slide-viewport {
+            padding: 12px 24px;
+            overflow: hidden;
+        }
+
+        #lesson-footer {
+            padding: 10px 24px;
+            gap: 12px;
+            font-size: 16px;
+        }
+        #footer-hint {
+            font-size: 16px;
+        }
+        #next-btn {
+            font-size: 20px;
+            padding: 10px 30px;
+            border-radius: 14px;
+            gap: 10px;
+        }
+
+        @media (max-width: 640px) {
+            #app-header { padding: 6px 12px; }
+            #app-header .hdr-title { font-size: 16px; }
+            #app-header .hdr-pill { font-size: 12px; padding: 3px 8px; }
+            #slide-viewport { padding: 8px 10px; }
+            #lesson-footer { padding: 8px 14px; }
+            #footer-hint { font-size: 13px; }
+            #next-btn { font-size: 16px; padding: 8px 20px; }
+        }
+
+        /* Картка слайда в стилі підручника */
+        .slide-card {
+            background: #ffffff;
+            border: 3px solid #fed7aa;
+            box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.12);
+            animation: slideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(26px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Блоки Програма / Результат як у підручнику */
+        .code-window {
+            background: #ffffff;
+            border: 2px solid #94a3b8;
+            box-shadow: 4px 4px 0px #cbd5e1;
+        }
+        .result-window {
+            background: #f8fafc;
+            border: 2px solid #64748b;
+            box-shadow: 4px 4px 0px #cbd5e1;
+        }
+
+        /* Жовта рамка для важливих приміток і правил */
+        .note-bubble {
+            background: #fffbeb;
+            border: 3px solid #f59e0b;
+        }
+
+        /* Сині картки схем як у підручнику (lstrip / rstrip) */
+        .scheme-card {
+            background: #ffffff;
+            border: 2px solid #0284c7;
+            border-bottom: 5px solid #0284c7;
+        }
+
+        /* Персикові таблиці підручника */
+        .textbook-table th {
+            background-color: #fed7aa;
+            color: #1e293b;
+            border: 2px solid #fb923c;
+        }
+        .textbook-table td {
+            border: 2px solid #fdba74;
+        }
+
+        /* Блакитна таблиця нумерації даних як у підручнику */
+        .index-table td, .index-table th {
+            border: 2px solid #0284c7;
+        }
+
+        /* Підсвітка синтаксису Python як у підручнику */
+        .py-str { color: #15803d; font-weight: 700; }
+        .py-num { color: #0369a1; font-weight: 700; }
+        .py-kw  { color: #c2410c; font-weight: 800; }
+        .py-fn  { color: #7e22ce; font-weight: 700; }
+        .py-cm  { color: #dc2626; font-weight: 600; }
+        .py-out { color: #3730a3; font-weight: 700; }
+
+        /* Стилі онлайн-редактора Python (темна тема IDE) */
+        .py-ide {
+            background: #0f172a;
+            border: 3px solid #334155;
+            box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.35);
+        }
+        .py-ide-input {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 2px solid #38bdf8;
+            caret-color: #fbbf24;
+            outline: none;
+        }
+        .py-ide-input:focus {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+        }
+        .py-ide-input:disabled {
+            opacity: 0.85;
+            cursor: not-allowed;
+        }
+
+        /* Плавні інтерактивні кнопки без анімації font-size для точного автомасштабу */
+        .btn-interactive {
+            transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+        }
+        .btn-interactive:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .btn-interactive:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* Акуратний скролбар для екстремально малих екранів */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb { background: #f97316; border-radius: 6px; }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col overflow-hidden bg-slate-100">
+
+    <!-- ===================================================================== -->
+    <!-- ВЕРХНЯ ПАНЕЛЬ СТАТУСУ ТА ПРОГРЕСУ                                     -->
+    <!-- ===================================================================== -->
+    <header id="app-header" class="bg-white border-b-4 border-orange-500 flex flex-wrap items-center justify-between shrink-0 shadow-sm z-20">
+        <div class="flex items-center" style="gap: 12px;">
+            <!-- Векторний логотип текстових рядків та індексів -->
+            <div class="hdr-logo hidden sm:flex items-center justify-center bg-orange-50 border-2 border-orange-500 shrink-0">
+                <svg viewBox="0 0 64 64" aria-label="Рядки Python">
+                    <rect x="6" y="16" width="16" height="24" rx="4" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>
+                    <rect x="24" y="16" width="16" height="24" rx="4" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+                    <rect x="42" y="16" width="16" height="24" rx="4" fill="#34d399" stroke="#047857" stroke-width="2.5"/>
+                    <text x="14" y="34" text-anchor="middle" font-family="Roboto Mono, monospace" font-weight="900" font-size="16" fill="#0f172a">S</text>
+                    <text x="32" y="34" text-anchor="middle" font-family="Roboto Mono, monospace" font-weight="900" font-size="16" fill="#0f172a">T</text>
+                    <text x="50" y="34" text-anchor="middle" font-family="Roboto Mono, monospace" font-weight="900" font-size="16" fill="#0f172a">R</text>
+                    <text x="14" y="54" text-anchor="middle" font-family="Roboto Mono, monospace" font-weight="800" font-size="11" fill="#0369a1">0</text>
+                    <text x="32" y="54" text-anchor="middle" font-family="Roboto Mono, monospace" font-weight="800" font-size="11" fill="#b45309">1</text>
+                    <text x="50" y="54" text-anchor="middle" font-family="Roboto Mono, monospace" font-weight="800" font-size="11" fill="#047857">2</text>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center" style="gap: 8px;">
+                    <h1 class="hdr-title font-black text-slate-900">
+                        Тема 3: Опрацювання текстових даних
+                    </h1>
+                </div>
+                <p id="header-student-name" class="hdr-student font-bold text-slate-500 hidden"></p>
+            </div>
+        </div>
+
+        <!-- Індикатори слайда, балів та повного екрана -->
+        <div class="flex items-center" style="gap: 10px;">
+            <span id="slide-counter" class="hdr-pill bg-slate-100 border-2 border-slate-300 text-slate-800 font-black">
+                Слайд 1 / 24
+            </span>
+            <span id="score-pill" class="hdr-pill bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-black">
+                <i class="fa-solid fa-star text-amber-500" style="margin-right: 4px;"></i><span id="score-val">0</span> / 12
+            </span>
+            <button onclick="toggleFullscreen()" class="hdr-ctrl hidden md:flex text-slate-700 hover:text-orange-700 bg-slate-100 hover:bg-orange-50 transition border-2 border-slate-300" style="padding: 7px 10px;" title="На весь екран">
+                <i class="fas fa-expand"></i>
+            </button>
+        </div>
+
+        <!-- Лінія прогресу -->
+        <div class="hdr-progress w-full bg-slate-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-orange-500 via-amber-500 to-emerald-500 transition-all duration-300" style="width: 4%;"></div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- ОСНОВНА СЦЕНА ПОТОЧНОГО СЛАЙДА                                        -->
+    <!-- ===================================================================== -->
+    <main id="slide-viewport" class="flex-grow flex items-center justify-center">
+        <div id="slide-container" class="w-full max-w-[1680px]">
+            <!-- Вміст поточного слайда рендериться динамічно -->
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- НИЖНЯ ПАНЕЛЬ НАВІГАЦІЇ: ПОСЛІДОВНИЙ РУХ УПЕРЕД                        -->
+    <!-- ===================================================================== -->
+    <footer id="lesson-footer" class="bg-white border-t-2 border-slate-300 flex items-center justify-between shrink-0 z-20">
+        <div id="footer-hint" class="font-bold text-slate-600 flex items-center" style="gap: 8px;"></div>
+
+        <button id="next-btn" onclick="goNextSlide()" class="btn-interactive bg-orange-600 hover:bg-orange-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-black shadow-md flex items-center shrink-0">
+            <span id="next-btn-label">Розпочати урок</span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </footer>
+
+    <script>
+        /* =========================================================================
+           1. ГЛОБАЛЬНИЙ СТАН УРОКУ
+           ========================================================================= */
+        const state = {
+            currentSlide: 0,
+            firstName: '',
+            lastName: '',
+            score: 0,
+            maxScore: 12,
+            answeredSlides: {} // { slideIndex: { isCorrect, topicLabel } }
+        };
+
+        /* =========================================================================
+           2. ВЕКТОРНІ ІЛЮСТРАЦІЇ З ПІДРУЧНИКА (СУВОЇ МЕТОДІВ, СТРІЛКА)
+           ========================================================================= */
+
+        // Стрілка від блоку «Програма» до блоку «Результат»
+        const svgArrowRight = `
+            <div class="flex justify-center items-center py-0.5">
+                <svg viewBox="0 0 80 50" class="w-12 h-8 sm:w-16 sm:h-10 rotate-90 lg:rotate-0 shrink-0" aria-hidden="true">
+                    <path d="M6 12 Q40 46 68 20" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>
+                    <polygon points="75,13 58,15 69,29" fill="#f97316"/>
+                </svg>
+            </div>
+        `;
+
+        // Векторна ілюстрація паперового сувою з назвою методу (точно як у скрінах 2 та 3)
+        function svgMethodScroll(label) {
+            return `
+                <svg viewBox="0 0 110 92" class="w-16 h-14 sm:w-20 sm:h-16 shrink-0" aria-label="${escapeHtml(label)}">
+                    <!-- Загнутий верхній клапан -->
+                    <rect x="82" y="8" width="16" height="16" rx="5" fill="#93c5fd" stroke="#334155" stroke-width="3"/>
+                    <!-- Основний аркуш сувою -->
+                    <path d="M18 14 Q18 6 26 6 H84 Q90 6 90 14 V72 Q90 80 82 80 H26 Q18 80 18 72 Z" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+                    <!-- Нижній закручений край -->
+                    <path d="M8 72 H74 Q82 72 82 80 Q82 86 74 86 H14 Q8 86 8 79 Z" fill="#bfdbfe" stroke="#334155" stroke-width="3"/>
+                    <!-- Помаранчева назва методу -->
+                    <text x="54" y="25" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="${label.length > 9 ? 11.5 : 13.5}" fill="#ea580c">${escapeHtml(label)}</text>
+                    <!-- Блакитні рядки тексту на сувої -->
+                    <line x1="28" y1="36" x2="46" y2="36" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="54" y1="36" x2="78" y2="36" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="28" y1="47" x2="62" y2="47" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="70" y1="47" x2="78" y2="47" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="28" y1="58" x2="40" y2="58" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="48" y1="58" x2="76" y2="58" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+            `;
+        }
+
+        // Помаранчевий маркер-прапорець перед підзаголовками як у підручнику
+        const svgHeadingFlag = `
+            <span class="inline-block w-7 h-5 bg-amber-400 shrink-0" style="clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%, 25% 50%);"></span>
+        `;
+
+        /* =========================================================================
+           3. ВИЗНАЧЕННЯ ВСІХ 24 СЛАЙДІВ (ТЕОРІЯ + 12 ЗАВДАНЬ + ПІДСУМОК)
+           ========================================================================= */
+        const slides = [
+
+            /* ---------------- СЛАЙД 1: ТИТУЛЬНИЙ + ІМ'Я ТА ПРІЗВИЩЕ ---------------- */
+            {
+                type: 'intro',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-6 sm:p-10 md:p-12 flex flex-col gap-6">
+                        <div class="flex flex-col items-center justify-center text-center">
+                            <div class="space-y-2">
+                                <h2 class="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 leading-tight">
+                                    Опрацювання текстових даних
+                                    <span class="block text-orange-600 text-2xl sm:text-3xl md:text-4xl mt-1.5">Рядки (str) та вбудовані методи в Python</span>
+                                </h2>
+                            </div>
+                        </div>
+
+                        <!-- Форма введення імені та прізвища -->
+                        <div class="bg-orange-50 border-3 border-orange-400 rounded-3xl p-5 sm:p-7 space-y-4">
+                            <h3 class="text-2xl sm:text-3xl font-black text-orange-950 flex items-center gap-3">
+                                <i class="fa-solid fa-user-graduate text-orange-600"></i>
+                                Введи свої дані перед початком уроку:
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="inp-firstname" class="block text-lg sm:text-xl font-extrabold text-slate-800 mb-1.5">Ім’я:</label>
+                                    <input id="inp-firstname" type="text" value="${escapeHtml(state.firstName)}"
+                                           oninput="handleNameInput()"
+                                           class="w-full text-xl sm:text-2xl font-bold px-5 py-3.5 rounded-2xl border-2 border-orange-400 bg-white focus:border-orange-600 focus:ring-4 focus:ring-orange-200 outline-none transition">
+                                </div>
+                                <div>
+                                    <label for="inp-lastname" class="block text-lg sm:text-xl font-extrabold text-slate-800 mb-1.5">Прізвище:</label>
+                                    <input id="inp-lastname" type="text" value="${escapeHtml(state.lastName)}"
+                                           oninput="handleNameInput()"
+                                           class="w-full text-xl sm:text-2xl font-bold px-5 py-3.5 rounded-2xl border-2 border-orange-400 bg-white focus:border-orange-600 focus:ring-4 focus:ring-orange-200 outline-none transition">
+                                </div>
+                            </div>
+                            <div id="intro-error" class="hidden bg-rose-100 border-2 border-rose-400 text-rose-900 font-bold text-lg px-4 py-2.5 rounded-xl">
+                                <i class="fa-solid fa-triangle-exclamation mr-2"></i>Будь ласка, введи і своє ім’я, і прізвище, щоб розпочати!
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 2: ТЕОРІЯ 1 — ТИП STR ТА НУМЕРАЦІЯ ДАНИХ ---------------- */
+            {
+                type: 'theory',
+                onMount: () => selectIndexCell(0),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-sky-700 flex items-center gap-3">
+                                ${svgHeadingFlag}
+                                Рядки (str) та нумерація даних у Python
+                            </h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 1</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                            <div class="lg:col-span-8 flex flex-col justify-between gap-3">
+                                <p class="text-lg sm:text-xl font-semibold text-slate-800 leading-snug">
+                                    Для опрацювання текстових даних у Python існує тип даних <code class="font-mono font-black text-orange-700 bg-orange-50 px-2 rounded">str</code> (від англ. <em>string</em> — рядок). Рядок можна уявити як список символів, де кожен символ має свій <strong>індекс</strong>. Пряма нумерація починається з <strong>0</strong> (перший символ — 0, другий — 1 тощо), а зворотна — з <strong>-1</strong> (останній символ), далі <strong>-2</strong>, <strong>-3</strong> тощо.
+                                </p>
+
+                                <!-- Точна таблиця підручника «Нумерація даних» з інтерактивним вибором символу -->
+                                <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3.5 space-y-2.5">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-lg sm:text-xl font-black text-slate-900">Нумерація даних (натисни на будь-яку літеру):</span>
+                                        <span id="idx-live-readout" class="font-mono font-black text-base sm:text-lg bg-white border-2 border-sky-500 text-sky-900 px-3 py-1 rounded-xl"></span>
+                                    </div>
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full index-table border-collapse text-center font-mono text-lg sm:text-2xl font-bold bg-white">
+                                            <tr>
+                                                <th class="font-sans bg-white text-slate-900 p-2 text-left w-36">Пряма</th>
+                                                ${[0,1,2,3,4,5].map(i => `<td id="idx-fwd-${i}" onclick="selectIndexCell(${i})" class="p-2 cursor-pointer transition">${i}</td>`).join('')}
+                                            </tr>
+                                            <tr class="bg-sky-200/80">
+                                                <th class="font-sans bg-sky-200 text-slate-900 p-2 text-left">String</th>
+                                                ${['P','y','t','h','o','n'].map((ch, i) => `<td id="idx-chr-${i}" onclick="selectIndexCell(${i})" class="p-2 font-black text-slate-950 cursor-pointer transition">${ch}</td>`).join('')}
+                                            </tr>
+                                            <tr>
+                                                <th class="font-sans bg-white text-slate-900 p-2 text-left">Зворотна</th>
+                                                ${[-6,-5,-4,-3,-2,-1].map((neg, i) => `<td id="idx-rev-${i}" onclick="selectIndexCell(${i})" class="p-2 cursor-pointer transition">${neg}</td>`).join('')}
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Важлива примітка зі скріну 1 -->
+                            <div class="lg:col-span-4 flex flex-col justify-between items-center gap-2">
+                                <div class="note-bubble rounded-3xl p-4 sm:p-5 text-base sm:text-lg font-bold italic text-slate-900 text-center leading-snug flex-1 flex items-center">
+                                    Ви вже знаєте, що рядки в Python — це послідовності символів, до яких можна звертатися за індексом, виділяти фрагменти за допомогою зрізів та виконувати прості операції, як-от об’єднання чи порівняння.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 3: ЗАВДАННЯ 1/12 (ТЕСТ — ЗВОРОТНА ІНДЕКСАЦІЯ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 1,
+                topicLabel: 'Пряма та зворотна нумерація символів (str)',
+                question: 'Дано рядок word = "Кодер". Який символ поверне звернення за зворотним індексом word[-2]?',
+                options: [
+                    '"е"',
+                    '"д"',
+                    '"о"',
+                    '"р"'
+                ],
+                correct: 0,
+                explanation: 'Зворотна нумерація починається з кінця рядка: "р" має індекс -1, "е" — індекс -2, "д" — -3, "о" — -4, "К" — -5. Отже, word[-2] — це "е".'
+            },
+
+            /* ---------------- СЛАЙД 4: ТЕОРІЯ 2 — ПЕРЕЛІК НАЙПОШИРЕНІШИХ МЕТОДІВ ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-sky-700 flex items-center gap-3">
+                                ${svgHeadingFlag}
+                                Вбудовані методи для роботи з текстом
+                            </h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 2</span>
+                        </div>
+
+                        <p class="text-base sm:text-xl font-semibold text-slate-800 leading-snug">
+                            Замість написання довгих алгоритмів Python пропонує зручні вбудовані інструменти для швидкого аналізу, зміни й форматування рядків:
+                        </p>
+
+                        <!-- Точна персикова таблиця зі скріну 1 -->
+                        <div>
+                            <div class="inline-block bg-orange-300 text-slate-900 font-black text-base sm:text-xl px-5 py-1.5 rounded-t-2xl">
+                                Перелік найпоширеніших методів
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full textbook-table border-collapse text-base sm:text-xl bg-white">
+                                    <thead>
+                                        <tr>
+                                            <th class="p-2 text-center w-64">Метод</th>
+                                            <th class="p-2 text-center">Опис</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="font-semibold text-slate-900">
+                                        ${[
+                                            ['len(text)', 'Повертає довжину рядка'],
+                                            ['text.upper()', 'Перетворює всі літери на великі'],
+                                            ['text.lower()', 'Перетворює всі літери на маленькі'],
+                                            ['text.capitalize()', 'Робить першу літеру великою, решту — маленькими'],
+                                            ['text.replace(a, b)', 'Замінює підрядок a на b'],
+                                            ['text.split()', 'Розбиває рядок на список слів (стандартно — за пробілами)'],
+                                            ['text.strip()', 'Видаляє пробіли на початку та в кінці рядка'],
+                                            ['text.isalpha()', 'Перевіряє, чи складається рядок лише з літер'],
+                                            ['text.find(sub)', 'Повертає індекс першого входження підрядка sub (або -1, якщо немає)']
+                                        ].map(([m, d]) => `
+                                            <tr class="hover:bg-orange-50/70 transition">
+                                                <td class="p-1.5 sm:p-2 text-center font-mono font-bold italic text-slate-950">${m}</td>
+                                                <td class="p-1.5 sm:p-2 px-4">${d}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 5: ТЕОРІЯ 3 — ФУНКЦІЯ len() ---------------- */
+            {
+                type: 'theory',
+                onMount: () => renderLenDemo(0),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 flex items-center gap-3">
+                                ${svgHeadingFlag}
+                                Функція <code class="font-mono text-purple-800">len()</code>
+                            </h2>
+                            <div class="flex items-center gap-3">
+                                ${svgMethodScroll('len()')}
+                                <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 3</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                            <div class="lg:col-span-7 flex flex-col justify-between gap-3">
+                                <p class="text-lg sm:text-xl font-semibold text-slate-800 leading-snug">
+                                    Функція <code class="font-mono font-black text-purple-800">len()</code> — це вбудована функція Python, яка працює не тільки з рядками, але й з іншими колекціями (списки, кортежі, словники). Для рядків вона <strong>рахує кожен символ</strong>, включаючи пробіли, коми, крапки тощо.
+                                </p>
+
+                                <!-- Точний приклад підручника (Скрін 2) -->
+                                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
+                                    <div class="lg:col-span-7 code-window rounded-2xl p-3.5 font-mono text-base sm:text-lg leading-relaxed">
+                                        <div>text = <span class="py-str">"Привіт, світ!"</span></div>
+                                        <div><span class="py-fn">print</span>(<span class="py-fn">len</span>(text)) <span class="py-cm"># Виведе 13</span></div>
+                                    </div>
+                                    <div class="lg:col-span-2">${svgArrowRight}</div>
+                                    <div class="lg:col-span-3 result-window rounded-2xl p-3.5 font-mono text-2xl sm:text-3xl py-out text-center">13</div>
+                                </div>
+                            </div>
+
+                            <!-- Важлива примітка (Скрін 2) -->
+                            <div class="lg:col-span-5 note-bubble rounded-3xl p-4 sm:p-5 flex flex-col justify-center gap-2 text-base sm:text-lg font-bold italic text-slate-900 leading-snug">
+                                <p>Наприклад, у рядку <strong>«Привіт, світ!»</strong> 13 символів: <strong>6 літер</strong>, <strong>кома</strong>, <strong>пробіл</strong>, <strong>4 літери</strong> та <strong>знак оклику</strong>.</p>
+                                <p class="text-orange-900 not-italic bg-orange-100/80 border border-orange-300 rounded-xl p-2.5 text-center">
+                                    Важливо пам’ятати: <strong>len()</strong> не є методом рядка, а функцією, тому викликається <strong>без крапки</strong>!
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Інтерактивна діаграма підрахунку кожного символу -->
+                        <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-black text-sky-950 text-base sm:text-lg">Практичний розбір символів:</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="renderLenDemo(0)" id="lenbtn-0" class="btn-interactive font-black text-sm sm:text-base px-3 py-1 rounded-xl border-2">"Привіт, світ!"</button>
+                                    <button onclick="renderLenDemo(1)" id="lenbtn-1" class="btn-interactive font-black text-sm sm:text-base px-3 py-1 rounded-xl border-2">"Python 3.12"</button>
+                                    <button onclick="renderLenDemo(2)" id="lenbtn-2" class="btn-interactive font-black text-sm sm:text-base px-3 py-1 rounded-xl border-2">"А, Б!"</button>
+                                </div>
+                            </div>
+                            <div id="len-demo-tiles" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+                            <div id="len-demo-stats" class="text-center font-bold text-sm sm:text-base text-slate-800"></div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 6: ЗАВДАННЯ 2/12 (ТЕСТ — len()) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 2,
+                topicLabel: 'Функція len() та підрахунок символів',
+                question: 'Яке число виведе програма:\nmsg = "Добрий день!"\nprint(len(msg))',
+                options: [
+                    '10',
+                    '11',
+                    '12',
+                    '13'
+                ],
+                correct: 2,
+                explanation: 'Функція len() рахує кожен символ, включно з пробілом і знаком оклику: 6 літер ("Добрий") + 1 пробіл + 4 літери ("день") + 1 знак оклику ("!") = 12 символів.'
+            },
+
+            /* ---------------- СЛАЙД 7: ТЕОРІЯ 4 — МЕТОДИ upper() ТА lower() ---------------- */
+            {
+                type: 'theory',
+                onMount: () => renderCaseDemo(0),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 flex items-center gap-3">
+                                ${svgHeadingFlag}
+                                Методи <code class="font-mono text-orange-700">upper()</code> та <code class="font-mono text-sky-700">lower()</code>
+                            </h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 4</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <!-- upper() -->
+                            <div class="bg-orange-50/70 border-2 border-orange-300 rounded-2xl p-4 space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h3 class="text-xl sm:text-2xl font-black text-orange-900 font-mono">Метод upper()</h3>
+                                    ${svgMethodScroll('upper()')}
+                                </div>
+                                <p class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                    Перетворює літери на <strong>верхній регістр</strong>. Корисний для стандартизації введення (наприклад, порівняти <code class="font-mono font-bold">text.upper()</code> з «ТАК»). Ігнорує цифри, символи та вже великі літери.
+                                </p>
+                                <div class="grid grid-cols-12 gap-2 items-center">
+                                    <div class="col-span-8 code-window rounded-xl p-2.5 font-mono text-sm sm:text-base">
+                                        <div>s = <span class="py-str">"Python"</span></div>
+                                        <div><span class="py-fn">print</span>(s.<span class="py-fn">upper</span>()) <span class="py-cm"># "PYTHON"</span></div>
+                                    </div>
+                                    <div class="col-span-4 result-window rounded-xl p-2.5 font-mono text-base sm:text-lg py-out text-center">PYTHON</div>
+                                </div>
+                            </div>
+
+                            <!-- lower() -->
+                            <div class="bg-sky-50/80 border-2 border-sky-300 rounded-2xl p-4 space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h3 class="text-xl sm:text-2xl font-black text-sky-900 font-mono">Метод lower()</h3>
+                                    ${svgMethodScroll('lower()')}
+                                </div>
+                                <p class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                    Перетворює всі літери на <strong>нижній регістр</strong>. Використовується для нормалізації даних перед порівнянням без урахування регістру. Не змінює цифр, символів і малих літер.
+                                </p>
+                                <div class="grid grid-cols-12 gap-2 items-center">
+                                    <div class="col-span-8 code-window rounded-xl p-2.5 font-mono text-sm sm:text-base">
+                                        <div>s = <span class="py-str">"ПрИвІт"</span></div>
+                                        <div><span class="py-fn">print</span>(s.<span class="py-fn">lower</span>()) <span class="py-cm"># "привіт"</span></div>
+                                    </div>
+                                    <div class="col-span-4 result-window rounded-xl p-2.5 font-mono text-base sm:text-lg py-out text-center">привіт</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Інтерактивна перевірка нормалізації регістру -->
+                        <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-black text-slate-800 text-base sm:text-lg">Спробуй:</span>
+                                ${['Так', 'тАк', 'Код-9А', 'PyThOn!'].map((w, i) => `
+                                    <button onclick="renderCaseDemo(${i})" id="casebtn-${i}" class="btn-interactive font-mono font-bold text-sm sm:text-base px-3 py-1 rounded-xl border-2">"${w}"</button>
+                                `).join('')}
+                            </div>
+                            <div id="case-demo-out" class="flex flex-wrap items-center gap-3 font-mono text-base sm:text-lg font-black"></div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 8: ЗАВДАННЯ 3/12 (РЕДАКТОР PYTHON — upper()) ---------------- */
+            {
+                type: 'python',
+                taskNum: 3,
+                topicLabel: 'Метод upper() (код Python)',
+                prompt: 'У редакторі Python допиши команду, яка перетворить рядок answer на великі літери методом upper() та виведе результат на екран.',
+                setupLines: [
+                    'answer = "ТаК"',
+                    '# Виведи рядок answer у верхньому регістрі:'
+                ],
+                afterLines: [],
+                correctDisplay: 'print(answer.upper())',
+                expectedConsole: 'ТАК',
+                validate: (code) => {
+                    const norm = code.replace(/\s+/g, '');
+                    if (norm === 'print(answer.upper())') {
+                        return { ok: true, output: 'ТАК' };
+                    }
+                    if (norm === 'answer.upper()') {
+                        return { ok: false, output: 'Не забудь вивести результат командою print(...)!' };
+                    }
+                    if (norm === 'print(upper(answer))') {
+                        return { ok: false, output: 'NameError: upper() — це метод рядка, його викликають через крапку: answer.upper().' };
+                    }
+                    if (norm === 'print(answer.lower())') {
+                        return { ok: false, output: 'так — це нижній регістр! Для великих літер потрібен метод upper().' };
+                    }
+                    return { ok: false, output: 'Помилка! Очікувалась команда print(answer.upper()).' };
+                },
+                explanation: 'Метод upper() викликається через крапку до рядка: print(answer.upper()) перетворить "ТаК" на "ТАК".'
+            },
+
+            /* ---------------- СЛАЙД 9: ТЕОРІЯ 5 — МЕТОД capitalize() ---------------- */
+            {
+                type: 'theory',
+                onMount: () => renderCapDemo(0),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 flex items-center gap-3">
+                                ${svgHeadingFlag}
+                                Метод <code class="font-mono text-orange-700">capitalize()</code>
+                            </h2>
+                            <div class="flex items-center gap-3">
+                                ${svgMethodScroll('capitalize()')}
+                                <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 5</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                            <div class="lg:col-span-7 flex flex-col justify-between gap-3">
+                                <p class="text-lg sm:text-xl font-semibold text-slate-800 leading-snug">
+                                    Метод <code class="font-mono font-black text-orange-700">capitalize()</code> корисний для форматування імен, назв або речень: він робить <strong>лише першу літеру всього рядка великою</strong>, а всі інші — <strong>маленькими</strong> (наприклад, «оЛЕКСАНДР» → «Олександр»). Як і всі методи рядків, він не змінює оригінальний рядок, а повертає новий.
+                                </p>
+
+                                <!-- Точний приклад підручника (Скрін 2) -->
+                                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
+                                    <div class="lg:col-span-7 code-window rounded-2xl p-3.5 font-mono text-base sm:text-lg leading-relaxed">
+                                        <div>s = <span class="py-str">"пРиВіТ СвІт"</span></div>
+                                        <div><span class="py-fn">print</span>(s.<span class="py-fn">capitalize</span>()) <span class="py-cm"># "Привіт світ"</span></div>
+                                    </div>
+                                    <div class="lg:col-span-1">${svgArrowRight}</div>
+                                    <div class="lg:col-span-4 result-window rounded-2xl p-3.5 font-mono text-lg sm:text-xl py-out text-center">Привіт світ</div>
+                                </div>
+                            </div>
+
+                            <!-- Жовта рамка «Важливо» (точно за Скріном 3) -->
+                            <div class="lg:col-span-5 note-bubble rounded-3xl p-4 sm:p-5 flex flex-col justify-center text-base sm:text-xl font-bold italic text-slate-900 text-center leading-snug">
+                                <p>
+                                    <strong class="not-italic text-orange-800">Важливо:</strong> якщо перший символ <strong>не є літерою</strong> (наприклад, цифра або пробіл), то решта рядка все одно буде переведена у нижній регістр.
+                                </p>
+                                <p class="mt-2 bg-white border-2 border-amber-400 rounded-xl p-2.5 not-italic font-mono text-base sm:text-lg text-slate-950">
+                                    "1привіт".capitalize() → <span class="text-emerald-700 font-black">"1привіт"</span><br>
+                                    <span class="text-sm text-rose-700 font-sans font-bold">(а не «1Привіт»!)</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Інтерактивний тренажер capitalize() -->
+                        <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-black text-amber-950 text-base sm:text-lg">Перевір приклади:</span>
+                                ${['оЛЕКСАНДР', 'пРиВіТ СвІт', '1привіт', ' кИЇВ'].map((w, i) => `
+                                    <button onclick="renderCapDemo(${i})" id="capbtn-${i}" class="btn-interactive font-mono font-bold text-sm sm:text-base px-3 py-1 rounded-xl border-2">"${w}"</button>
+                                `).join('')}
+                            </div>
+                            <div id="cap-demo-out" class="font-mono text-lg sm:text-xl font-black text-emerald-900 bg-white border-2 border-emerald-400 px-4 py-1.5 rounded-xl"></div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 10: ЗАВДАННЯ 4/12 (ТЕСТ — capitalize() з цифрою) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 4,
+                topicLabel: 'Особливості методу capitalize()',
+                question: 'Що виведе команда print("9КЛАС".capitalize())?',
+                options: [
+                    '9Клас',
+                    '9клас',
+                    '9КЛАС',
+                    'Помилку (TypeError)'
+                ],
+                correct: 1,
+                explanation: 'Перший символ рядка — цифра "9" (не літера), тому вона залишається без змін, а всі наступні літери метод capitalize() переводить у нижній регістр: "9клас".'
+            },
+
+            /* ---------------- СЛАЙД 11: ТЕОРІЯ 6 — МЕТОД replace() ---------------- */
+            {
+                type: 'theory',
+                onMount: () => renderReplaceDemo('all'),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 flex items-center gap-3">
+                                ${svgHeadingFlag}
+                                Метод <code class="font-mono text-orange-700">replace(a, b)</code>
+                            </h2>
+                            <div class="flex items-center gap-3">
+                                ${svgMethodScroll('replace()')}
+                                <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 6</span>
+                            </div>
+                        </div>
+
+                        <p class="text-base sm:text-xl font-semibold text-slate-800 leading-snug">
+                            Метод <code class="font-mono font-black text-orange-700">replace()</code> шукає <strong>всі входження</strong> підрядка <strong>A</strong> і замінює їх на <strong>B</strong> (повертаючи новий рядок). Він <strong>чутливий до регістру</strong>: виклик <code class="font-mono font-bold">"Світ".replace("світ", "друг")</code> не виконає заміни. Щоб замінити лише перше входження, додають третій аргумент: <code class="font-mono font-black text-purple-800">text.replace(A, B, 1)</code>.
+                        </p>
+
+                        <!-- Точний приклад підручника (Скрін 3) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
+                            <div class="lg:col-span-6 code-window rounded-2xl p-3 font-mono text-sm sm:text-base leading-relaxed">
+                                <div>s = <span class="py-str">"Я люблю Python. Python дуже цікавий."</span></div>
+                                <div><span class="py-fn">print</span>(s.<span class="py-fn">replace</span>(<span class="py-str">"Python"</span>, <span class="py-str">"Пайтон"</span>))</div>
+                            </div>
+                            <div class="lg:col-span-1">${svgArrowRight}</div>
+                            <div class="lg:col-span-5 result-window rounded-2xl p-3 font-mono text-sm sm:text-lg py-out">
+                                Я люблю Пайтон. Пайтон дуже цікавий.
+                            </div>
+                        </div>
+
+                        <!-- Інтерактивна демонстрація 3 режимів replace() -->
+                        <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-black text-emerald-950 text-base sm:text-lg">Порівняй режими заміни:</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="renderReplaceDemo('all')" id="repbtn-all" class="btn-interactive font-mono font-bold text-xs sm:text-base px-3 py-1 rounded-xl border-2">replace("Python", "Пайтон")</button>
+                                    <button onclick="renderReplaceDemo('one')" id="repbtn-one" class="btn-interactive font-mono font-bold text-xs sm:text-base px-3 py-1 rounded-xl border-2">replace("Python", "Пайтон", 1)</button>
+                                    <button onclick="renderReplaceDemo('case')" id="repbtn-case" class="btn-interactive font-mono font-bold text-xs sm:text-base px-3 py-1 rounded-xl border-2">replace("python", "Пайтон")</button>
+                                </div>
+                            </div>
+                            <div id="rep-demo-out" class="bg-white border-2 border-emerald-300 rounded-xl px-4 py-2.5 text-center font-mono text-base sm:text-xl font-bold text-slate-900"></div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 12: ЗАВДАННЯ 5/12 (ТЕСТ — replace() з третім аргументом) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 5,
+                topicLabel: 'Метод replace() з обмеженням кількості замін',
+                question: 'Що поверне виклик "кіт і кіт".replace("кіт", "пес", 1)?',
+                options: [
+                    '"пес і пес"',
+                    '"пес і кіт"',
+                    '"кіт і пес"',
+                    '"кіт і кіт"'
+                ],
+                correct: 1,
+                explanation: 'Необов’язковий третій аргумент 1 вказує методу replace() замінити лише перше входження підрядка "кіт", тому результат — "пес і кіт".'
+            },
+
+            /* ---------------- СЛАЙД 13: ЗАВДАННЯ 6/12 (РЕДАКТОР PYTHON — replace()) ---------------- */
+            {
+                type: 'python',
+                taskNum: 6,
+                topicLabel: 'Метод replace() (код Python)',
+                prompt: 'У редакторі Python допиши команду, яка замінить усі входження слова "Урок" на "Заняття" у рядку phrase та виведе результат.',
+                setupLines: [
+                    'phrase = "Урок математики. Урок цікавий."',
+                    '# Заміни "Урок" на "Заняття" та виведи новий рядок:'
+                ],
+                afterLines: [],
+                correctDisplay: 'print(phrase.replace("Урок", "Заняття"))',
+                expectedConsole: 'Заняття математики. Заняття цікавий.',
+                validate: (code) => {
+                    const norm = code.replace(/'/g, '"').replace(/\s+/g, '');
+                    if (norm === 'print(phrase.replace("Урок","Заняття"))') {
+                        return { ok: true, output: 'Заняття математики. Заняття цікавий.' };
+                    }
+                    if (norm === 'print(phrase.replace("урок","Заняття"))' || norm === 'print(phrase.replace("урок","заняття"))') {
+                        return { ok: false, output: 'Метод replace() чутливий до регістру! У рядку написано "Урок" з великої літери.' };
+                    }
+                    if (norm === 'phrase.replace("Урок","Заняття")') {
+                        return { ok: false, output: 'Не забудь вивести результат командою print(...)!' };
+                    }
+                    if (norm === 'print(phrase.replace("Урок","Заняття",1))') {
+                        return { ok: false, output: 'Аргумент 1 замінить лише перше слово, а потрібно замінити ВСІ входження!' };
+                    }
+                    return { ok: false, output: 'Помилка! Очікувалось: print(phrase.replace("Урок", "Заняття")).' };
+                },
+                explanation: 'Метод phrase.replace("Урок", "Заняття") замінює всі входження "Урок" на "Заняття", повертаючи оновлений рядок.'
+            },
+
+            /* ---------------- СЛАЙД 14: ТЕОРІЯ 7 — МЕТОД split() ТА ПАРСИНГ ---------------- */
+            {
+                type: 'theory',
+                onMount: () => renderSplitDemo('space'),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 flex items-center gap-3">
+                                ${svgHeadingFlag}
+                                Метод <code class="font-mono text-orange-700">split()</code> та парсинг
+                            </h2>
+                            <div class="flex items-center gap-3">
+                                ${svgMethodScroll('split()')}
+                                <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 7</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                            <div class="lg:col-span-7 flex flex-col justify-between gap-3">
+                                <p class="text-base sm:text-xl font-semibold text-slate-800 leading-snug">
+                                    Метод <code class="font-mono font-black text-orange-700">split()</code> стандартно розбиває рядок за будь-якою кількістю пробілів (табуляцією, переведенням рядка) і повертає <strong>список підрядків</strong>. Якщо вказати розділювач (наприклад, кому <code class="font-mono font-bold">","</code>), розбиття відбуватиметься лише за ним — це зручно для даних у форматі <strong>CSV</strong>.
+                                </p>
+
+                                <!-- Точний приклад підручника (Скрін 3) -->
+                                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
+                                    <div class="lg:col-span-6 code-window rounded-2xl p-3 font-mono text-sm sm:text-base">
+                                        <div>s = <span class="py-str">"Привіт як справи"</span></div>
+                                        <div><span class="py-fn">print</span>(s.<span class="py-fn">split</span>())</div>
+                                    </div>
+                                    <div class="lg:col-span-1">${svgArrowRight}</div>
+                                    <div class="lg:col-span-5 result-window rounded-2xl p-3 font-mono text-sm sm:text-base py-out text-center">['Привіт', 'як', 'справи']</div>
+                                </div>
+                            </div>
+
+                            <!-- Жовта рамка «Парсинг» (точно за Скріном 3) -->
+                            <div class="lg:col-span-5 note-bubble rounded-3xl p-4 sm:p-5 flex items-center text-base sm:text-lg font-bold italic text-slate-900 text-center leading-snug">
+                                <p>
+                                    <strong class="not-italic text-orange-800 block mb-1">Парсинг (Parsing) —</strong>
+                                    це процес аналізу рядка символів (наприклад, тексту, коду, даних) для визначення його граматичної структури та перетворення його у структурований, зрозумілий формат.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Інтерактивна схема розбиття рядка на елементи списку -->
+                        <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-black text-sky-950 text-base sm:text-lg">Схема перетворення рядка на список:</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="renderSplitDemo('space')" id="spbtn-space" class="btn-interactive font-mono font-bold text-sm sm:text-base px-3 py-1 rounded-xl border-2">За пробілами: split()</button>
+                                    <button onclick="renderSplitDemo('csv')" id="spbtn-csv" class="btn-interactive font-mono font-bold text-sm sm:text-base px-3 py-1 rounded-xl border-2">CSV-формат: split(",")</button>
+                                </div>
+                            </div>
+                            <div id="split-demo-vis" class="flex flex-col sm:flex-row items-center justify-center gap-3"></div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 15: ЗАВДАННЯ 7/12 (ТЕСТ — split з розділювачем) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 7,
+                topicLabel: 'Метод split() та парсинг CSV',
+                question: 'Який список поверне вираз "яблуко,груша,слива".split(",")?',
+                options: [
+                    "['яблуко', 'груша', 'слива']",
+                    "['яблуко,груша,слива']",
+                    "'яблуко груша слива'",
+                    "['яблуко', ',', 'груша', ',', 'слива']"
+                ],
+                correct: 0,
+                explanation: 'Коли методу split(",") передають кому як розділювач, він розрізає рядок саме в місцях ком (самі коми не потрапляють до елементів) і повертає список трьох слів.'
+            },
+
+            /* ---------------- СЛАЙД 16: ТЕОРІЯ 8 — МЕТОДИ strip(), lstrip(), rstrip() ---------------- */
+            {
+                type: 'theory',
+                onMount: () => renderStripDemo('strip'),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 flex items-center gap-3">
+                                ${svgHeadingFlag}
+                                Метод <code class="font-mono text-orange-700">strip()</code> та спеціалізовані методи
+                            </h2>
+                            <div class="flex items-center gap-3">
+                                ${svgMethodScroll('strip()')}
+                                <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 8</span>
+                            </div>
+                        </div>
+
+                        <p class="text-base sm:text-xl font-semibold text-slate-800 leading-snug">
+                            Метод <code class="font-mono font-black text-orange-700">strip()</code> очищає рядок від небажаних символів на початку та в кінці (не зачіпаючи середину). Стандартно видаляє пробіли, але можна передати конкретні символи в аргументі, наприклад <code class="font-mono font-bold">strip(".а")</code>.
+                        </p>
+
+                        <!-- Схема lstrip() / rstrip() (точно за Скріном 3) -->
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 space-y-1.5">
+                            <div class="text-center text-base sm:text-xl font-black text-slate-900">Існують також спеціалізовані методи:</div>
+                            <svg viewBox="0 0 800 28" class="w-full h-5 hidden sm:block" aria-hidden="true">
+                                <line x1="200" y1="12" x2="600" y2="12" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="400" y1="0" x2="400" y2="12" stroke="#f59e0b" stroke-width="3.5"/>
+                                <line x1="200" y1="12" x2="200" y2="28" stroke="#f59e0b" stroke-width="3.5"/>
+                                <line x1="600" y1="12" x2="600" y2="28" stroke="#f59e0b" stroke-width="3.5"/>
+                            </svg>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
+                                <div class="scheme-card rounded-2xl p-2.5">
+                                    <div class="font-mono font-black italic text-lg sm:text-xl text-sky-900">lstrip()</div>
+                                    <div class="text-sm sm:text-base font-bold text-slate-800">видаляє символи тільки зліва (на початку рядка)</div>
+                                </div>
+                                <div class="scheme-card rounded-2xl p-2.5">
+                                    <div class="font-mono font-black italic text-lg sm:text-xl text-sky-900">rstrip()</div>
+                                    <div class="text-sm sm:text-base font-bold text-slate-800">видаляє символи тільки справа (у кінці рядка)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Точний приклад підручника (Скрін 4) + інтерактивний очищувач -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                            <div class="lg:col-span-6 grid grid-cols-12 gap-2 items-center">
+                                <div class="col-span-8 code-window rounded-xl p-2.5 font-mono text-xs sm:text-base leading-snug">
+                                    <div>txt = <span class="py-str">"аааааабанани....."</span></div>
+                                    <div>x = txt.<span class="py-fn">strip</span>(<span class="py-str">".а"</span>)</div>
+                                    <div><span class="py-fn">print</span>(x)</div>
+                                </div>
+                                <div class="col-span-4 result-window rounded-xl p-2.5 font-mono text-lg sm:text-xl py-out text-center">банани</div>
+                            </div>
+                            <div class="lg:col-span-6 bg-amber-50 border-2 border-amber-400 rounded-2xl p-3 space-y-2">
+                                <div class="flex flex-wrap justify-center gap-1.5">
+                                    <button onclick="renderStripDemo('strip')" id="stbtn-strip" class="btn-interactive font-mono font-bold text-xs sm:text-sm px-2.5 py-1 rounded-lg border-2">strip(".а")</button>
+                                    <button onclick="renderStripDemo('lstrip')" id="stbtn-lstrip" class="btn-interactive font-mono font-bold text-xs sm:text-sm px-2.5 py-1 rounded-lg border-2">lstrip(".а")</button>
+                                    <button onclick="renderStripDemo('rstrip')" id="stbtn-rstrip" class="btn-interactive font-mono font-bold text-xs sm:text-sm px-2.5 py-1 rounded-lg border-2">rstrip(".а")</button>
+                                </div>
+                                <div id="strip-demo-out" class="bg-white border border-amber-300 rounded-xl p-2 text-center font-mono text-base sm:text-lg font-black"></div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 17: ЗАВДАННЯ 8/12 (ТЕСТ — lstrip()) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 8,
+                topicLabel: 'Спеціалізовані методи lstrip() та rstrip()',
+                question: 'Що виведе команда print("---Успіх---".lstrip("-"))?',
+                options: [
+                    'Успіх',
+                    'Успіх---',
+                    '---Успіх',
+                    '---Успіх---'
+                ],
+                correct: 1,
+                explanation: 'Метод lstrip("-") видаляє вказаний символ лише зліва (на початку рядка), залишаючи дефіси праворуч: "Успіх---".'
+            },
+
+            /* ---------------- СЛАЙД 18: ЗАВДАННЯ 9/12 (РЕДАКТОР PYTHON — strip()) ---------------- */
+            {
+                type: 'python',
+                taskNum: 9,
+                topicLabel: 'Очищення рядка методом strip() (код Python)',
+                prompt: 'У редакторі Python допиши команду, яка видалить усі знаки оклику "!" з обох боків рядка raw за допомогою методу strip() та виведе результат.',
+                setupLines: [
+                    'raw = "!!!Увага!!!"',
+                    '# Очисти рядок raw від знаків "!" на початку й у кінці та виведи результат:'
+                ],
+                afterLines: [],
+                correctDisplay: 'print(raw.strip("!"))',
+                expectedConsole: 'Увага',
+                validate: (code) => {
+                    const norm = code.replace(/'/g, '"').replace(/\s+/g, '');
+                    if (norm === 'print(raw.strip("!"))') {
+                        return { ok: true, output: 'Увага' };
+                    }
+                    if (norm === 'print(raw.strip())') {
+                        return { ok: false, output: '!!!Увага!!! — без аргументу strip() видаляє лише пробіли. Передай "!" в дужках!' };
+                    }
+                    if (norm === 'print(raw.lstrip("!"))' || norm === 'print(raw.rstrip("!"))') {
+                        return { ok: false, output: 'Потрібно очистити рядок з ОБОХ боків! Використай strip("!").' };
+                    }
+                    if (norm === 'raw.strip("!")') {
+                        return { ok: false, output: 'Не забудь вивести результат командою print(...)!' };
+                    }
+                    return { ok: false, output: 'Помилка! Очікувалось: print(raw.strip("!")).' };
+                },
+                explanation: 'Передавши аргумент "!" у метод strip(), ми очищаємо рядок від знаків оклику з обох сторін: print(raw.strip("!")) → Увага.'
+            },
+
+            /* ---------------- СЛАЙД 19: ТЕОРІЯ 9 — МЕТОД isalpha() ---------------- */
+            {
+                type: 'theory',
+                onMount: () => renderAlphaDemo(0),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 flex items-center gap-3">
+                                ${svgHeadingFlag}
+                                Метод <code class="font-mono text-orange-700">isalpha()</code>
+                            </h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 9</span>
+                        </div>
+
+                        <p class="text-base sm:text-xl font-semibold text-slate-800 leading-snug">
+                            Метод <code class="font-mono font-black text-orange-700">isalpha()</code> перевіряє, чи складається рядок <strong>виключно з літер</strong> (коректно працює з кирилицею, латиницею та іншими алфавітами). Повертає <strong class="text-emerald-700">True</strong>, лише якщо всі символи — літери, і <strong class="text-rose-700">False</strong> для порожнього рядка або рядка з цифрами, пробілами чи знаками пунктуації.
+                        </p>
+
+                        <!-- Точний приклад підручника (Скрін 4) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
+                            <div class="lg:col-span-7 code-window rounded-2xl p-3.5 font-mono text-sm sm:text-lg leading-relaxed">
+                                <div><span class="py-fn">print</span>(<span class="py-str">"Python"</span>.<span class="py-fn">isalpha</span>())&nbsp;&nbsp;<span class="py-cm"># True</span></div>
+                                <div><span class="py-fn">print</span>(<span class="py-str">"Python3"</span>.<span class="py-fn">isalpha</span>()) <span class="py-cm"># False</span></div>
+                                <div><span class="py-fn">print</span>(<span class="py-str">"Привіт"</span>.<span class="py-fn">isalpha</span>())&nbsp;&nbsp;<span class="py-cm"># True</span></div>
+                            </div>
+                            <div class="lg:col-span-1">${svgArrowRight}</div>
+                            <div class="lg:col-span-4 result-window rounded-2xl p-3.5 font-mono text-base sm:text-xl py-out leading-relaxed">
+                                <div>True</div>
+                                <div>False</div>
+                                <div>True</div>
+                            </div>
+                        </div>
+
+                        <!-- Інтерактивний сканер символів isalpha() -->
+                        <div class="bg-emerald-50/70 border-2 border-emerald-400 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-black text-emerald-950 text-base sm:text-lg">Сканер валідації імені / рядка:</span>
+                                <div class="flex flex-wrap gap-2">
+                                    ${['"Привіт"', '"Python3"', '"Привіт!"', '"Анна Марія"', '""'].map((lbl, i) => `
+                                        <button onclick="renderAlphaDemo(${i})" id="albtn-${i}" class="btn-interactive font-mono font-bold text-xs sm:text-base px-3 py-1 rounded-xl border-2">${lbl}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div id="alpha-demo-vis" class="flex flex-wrap items-center justify-center gap-2 min-h-[3.5rem]"></div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 20: ЗАВДАННЯ 10/12 (ТЕСТ — isalpha()) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 10,
+                topicLabel: 'Перевірка літер методом isalpha()',
+                question: 'Для якого з наведених рядків виклик методу .isalpha() поверне True?',
+                options: [
+                    '"Добрий день"',
+                    '"Київ2026"',
+                    '"Інформатика"',
+                    '""'
+                ],
+                correct: 2,
+                explanation: 'Метод isalpha() повертає True лише тоді, коли рядок непорожній і містить тільки літери. У "Добрий день" є пробіл, у "Київ2026" — цифри, "" — порожній рядок, а "Інформатика" складається виключно з літер кирилиці.'
+            },
+
+            /* ---------------- СЛАЙД 21: ТЕОРІЯ 10 — МЕТОД find() ---------------- */
+            {
+                type: 'theory',
+                onMount: () => renderFindDemo(0),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 flex items-center gap-3">
+                                ${svgHeadingFlag}
+                                Метод <code class="font-mono text-orange-700">find(sub, start, end)</code>
+                            </h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 10</span>
+                        </div>
+
+                        <p class="text-base sm:text-xl font-semibold text-slate-800 leading-snug">
+                            Метод <code class="font-mono font-black text-orange-700">find()</code> шукає перше входження підрядка й повертає його початковий індекс (чутливий до регістру). Головна перевага над <code class="font-mono font-bold">index()</code>: якщо підрядок не знайдено, <code class="font-mono font-black text-rose-700">find()</code> повертає <strong>-1</strong>, а не викликає помилку. Область пошуку можна обмежити аргументами <code class="font-mono font-bold">start, end</code>.
+                        </p>
+
+                        <!-- Точний приклад підручника (Скрін 4) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
+                            <div class="lg:col-span-8 code-window rounded-2xl p-3 font-mono text-xs sm:text-base leading-snug">
+                                <div>s = <span class="py-str">"Мені подобається Python"</span></div>
+                                <div>a = <span class="py-str">""</span></div>
+                                <div><span class="py-fn">print</span>(s.<span class="py-fn">find</span>(<span class="py-str">"Python"</span>))&nbsp;&nbsp;&nbsp;&nbsp;<span class="py-cm"># 17</span></div>
+                                <div><span class="py-fn">print</span>(s.<span class="py-fn">find</span>(<span class="py-str">"Java"</span>))&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="py-cm"># -1</span></div>
+                                <div><span class="py-fn">print</span>(s.<span class="py-fn">find</span>(<span class="py-str">"Мені"</span>,<span class="py-num">4</span>,<span class="py-num">10</span>)) <span class="py-cm"># -1</span></div>
+                                <div><span class="py-fn">print</span>(a.<span class="py-fn">find</span>(<span class="py-str">"п"</span>))&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="py-cm"># -1</span></div>
+                            </div>
+                            <div class="lg:col-span-1">${svgArrowRight}</div>
+                            <div class="lg:col-span-3 result-window rounded-2xl p-3 font-mono text-sm sm:text-lg py-out leading-snug">
+                                <div>17</div>
+                                <div>-1</div>
+                                <div>-1</div>
+                                <div>-1</div>
+                            </div>
+                        </div>
+
+                        <!-- Інтерактивна лінійка пошуку find() -->
+                        <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button onclick="renderFindDemo(0)" id="fbtn-0" class="btn-interactive font-mono font-bold text-xs sm:text-sm px-2.5 py-1 rounded-lg border-2">find("Python")</button>
+                                    <button onclick="renderFindDemo(1)" id="fbtn-1" class="btn-interactive font-mono font-bold text-xs sm:text-sm px-2.5 py-1 rounded-lg border-2">find("Мені", 4, 10)</button>
+                                    <button onclick="renderFindDemo(2)" id="fbtn-2" class="btn-interactive font-mono font-bold text-xs sm:text-sm px-2.5 py-1 rounded-lg border-2">find("Java")</button>
+                                    <button onclick="renderFindDemo(3)" id="fbtn-3" class="btn-interactive font-mono font-bold text-xs sm:text-sm px-2.5 py-1 rounded-lg border-2">find("подоб")</button>
+                                </div>
+                                <span id="find-demo-res" class="font-mono font-black text-sm sm:text-base px-3 py-1 rounded-lg border-2"></span>
+                            </div>
+                            <div id="find-ruler" class="flex flex-wrap justify-center gap-0.5 font-mono"></div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 22: ЗАВДАННЯ 11/12 (ТЕСТ — find() не знайдено) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 11,
+                topicLabel: 'Пошук підрядка методом find()',
+                question: 'Дано рядок text = "Вивчаємо алгоритми". Що поверне виклик text.find("Код")?',
+                options: [
+                    '-1',
+                    '0',
+                    'False',
+                    'Помилку (ValueError)'
+                ],
+                correct: 0,
+                explanation: 'Ключова перевага методу find() над index(): якщо підрядок не знайдено, find() повертає число -1, не зупиняючи роботу програми помилкою.'
+            },
+
+            /* ---------------- СЛАЙД 23: ЗАВДАННЯ 12/12 (РЕДАКТОР PYTHON — find()) ---------------- */
+            {
+                type: 'python',
+                taskNum: 12,
+                topicLabel: 'Пошук індексу методом find() (код Python)',
+                prompt: 'У редакторі Python допиши команду, яка знайде початковий індекс слова "технологій" у рядку line методом find() та виведе його на екран.',
+                setupLines: [
+                    'line = "Світ технологій"',
+                    '# Знайди індекс підрядка "технологій" методом find() і виведи результат:'
+                ],
+                afterLines: [],
+                correctDisplay: 'print(line.find("технологій"))',
+                expectedConsole: '5',
+                validate: (code) => {
+                    const norm = code.replace(/'/g, '"').replace(/\s+/g, '');
+                    if (norm === 'print(line.find("технологій"))') {
+                        return { ok: true, output: '5' };
+                    }
+                    if (norm === 'print(line.find("Технологій"))') {
+                        return { ok: false, output: '-1 — метод find() чутливий до регістру! Слово "технологій" починається з малої літери.' };
+                    }
+                    if (norm === 'print(line.index("технологій"))') {
+                        return { ok: false, output: 'Використано index(), а за умовою завдання потрібен безпечний метод find()!' };
+                    }
+                    if (norm === 'line.find("технологій")') {
+                        return { ok: false, output: 'Не забудь вивести результат командою print(...)!' };
+                    }
+                    return { ok: false, output: 'Помилка! Очікувалось: print(line.find("технологій")).' };
+                },
+                explanation: 'У рядку "Світ технологій" слово "технологій" починається з індексу 5 (С-0, в-1, і-2, т-3, пробіл-4, т-5). Команда print(line.find("технологій")) виведе 5.'
+            },
+
+            /* ---------------- СЛАЙД 24: ФІНАЛЬНИЙ ПІДСУМОК ТА СЕРТИФІКАТ ---------------- */
+            {
+                type: 'summary',
+                render: () => buildSummarySlide()
+            }
+        ];
+
+        /* =========================================================================
+           4. РЕНДЕРИНГ ПОТОЧНОГО СЛАЙДА
+           ========================================================================= */
+        function renderCurrentSlide() {
+            const slide = slides[state.currentSlide];
+            const container = document.getElementById('slide-container');
+            const total = slides.length;
+
+            // Оновлюємо шапку та лінію прогресу
+            document.getElementById('slide-counter').textContent = `Слайд ${state.currentSlide + 1} / ${total}`;
+            document.getElementById('score-val').textContent = state.score;
+            const pct = Math.round(((state.currentSlide + 1) / total) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            if (state.firstName && state.lastName) {
+                const nameEl = document.getElementById('header-student-name');
+                nameEl.textContent = `Учень / учениця: ${state.firstName} ${state.lastName}`;
+                nameEl.classList.remove('hidden');
+            }
+
+            if (slide.type === 'choice') {
+                container.innerHTML = renderChoiceSlide(slide);
+            } else if (slide.type === 'python') {
+                container.innerHTML = renderPythonSlide(slide);
+            } else {
+                container.innerHTML = slide.render();
+            }
+
+            document.getElementById('slide-viewport').scrollTop = 0;
+
+            if (typeof slide.onMount === 'function') {
+                slide.onMount();
+            }
+
+            updateFooterControls();
+            scheduleFit();
+        }
+
+        /* =========================================================================
+           5. ШАБЛОН СЛАЙДА-ТЕСТУ (1 СПРОБА, ПЕРЕМІШУВАННЯ ВАРІАНТІВ)
+           ========================================================================= */
+        function renderChoiceSlide(slide) {
+            const formattedQ = escapeHtml(slide.question).replace(/\n/g, '<br>');
+
+            // Перемішуємо порядок варіантів один раз на сесію для цього слайда
+            if (!slide._shuffledIndices) {
+                const indices = slide.options.map((_, i) => i);
+                for (let i = indices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [indices[i], indices[j]] = [indices[j], indices[i]];
+                }
+                slide._shuffledIndices = indices;
+            }
+
+            return `
+                <div class="slide-card rounded-3xl p-6 sm:p-10 space-y-6 border-rose-300">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-rose-100 pb-4">
+                        <span class="bg-rose-600 text-white font-black text-lg sm:text-xl px-5 py-1.5 rounded-2xl shadow-sm">
+                            <i class="fa-solid fa-circle-question mr-2"></i>Завдання ${slide.taskNum} із 12
+                        </span>
+                        <span class="bg-amber-100 text-amber-950 font-extrabold text-base sm:text-lg px-4 py-1.5 rounded-full border border-amber-300">
+                            +1 бал за правильну відповідь (1 спроба)
+                        </span>
+                    </div>
+
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 leading-snug">
+                        ${formattedQ}
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="choice-grid">
+                        ${slide._shuffledIndices.map((origIdx, displayIdx) => `
+                            <button id="opt-${displayIdx}" onclick="submitChoice(${displayIdx}, ${origIdx})"
+                                    class="btn-interactive text-left bg-slate-50 hover:bg-orange-50 border-3 border-slate-300 hover:border-orange-400 rounded-2xl p-5 text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-4 shadow-sm">
+                                <span class="w-11 h-11 rounded-xl bg-white border-2 border-slate-300 text-slate-800 font-black flex items-center justify-center shrink-0 text-xl">
+                                    ${String.fromCharCode(65 + displayIdx)}
+                                </span>
+                                <span class="leading-snug font-mono">${escapeHtml(slide.options[origIdx])}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="task-feedback" class="hidden rounded-2xl p-5 sm:p-6 space-y-2 text-lg sm:text-2xl font-bold"></div>
+                </div>
+            `;
+        }
+
+        function submitChoice(selectedDisplayIdx, selectedOrigIdx) {
+            if (state.answeredSlides[state.currentSlide]) return;
+
+            const slide = slides[state.currentSlide];
+            const isCorrect = selectedOrigIdx === slide.correct;
+
+            state.answeredSlides[state.currentSlide] = {
+                isCorrect,
+                topicLabel: slide.topicLabel
+            };
+
+            if (isCorrect) {
+                state.score += 1;
+                document.getElementById('score-val').textContent = state.score;
+            }
+
+            const order = slide._shuffledIndices || slide.options.map((_, i) => i);
+            order.forEach((origIdx, displayIdx) => {
+                const btn = document.getElementById(`opt-${displayIdx}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-orange-50', 'hover:border-orange-400');
+
+                if (origIdx === slide.correct) {
+                    btn.className = 'text-left bg-emerald-100 border-4 border-emerald-500 rounded-2xl p-5 text-xl sm:text-2xl font-black text-emerald-950 flex items-center gap-4 shadow';
+                } else if (displayIdx === selectedDisplayIdx && !isCorrect) {
+                    btn.className = 'text-left bg-rose-100 border-4 border-rose-500 rounded-2xl p-5 text-xl sm:text-2xl font-bold text-rose-950 flex items-center gap-4 opacity-95';
+                } else {
+                    btn.className = 'text-left bg-slate-100 border-2 border-slate-200 rounded-2xl p-5 text-xl sm:text-2xl font-bold text-slate-400 flex items-center gap-4 opacity-60';
+                }
+            });
+
+            const fb = document.getElementById('task-feedback');
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                fb.className = 'bg-emerald-50 border-3 border-emerald-500 text-emerald-950 rounded-2xl p-5 sm:p-6 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-emerald-700">
+                        <i class="fa-solid fa-circle-check mr-2"></i>Правильно! Нараховано +1 бал!
+                    </div>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            } else {
+                fb.className = 'bg-rose-50 border-3 border-rose-500 text-rose-950 rounded-2xl p-5 sm:p-6 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-rose-700">
+                        <i class="fa-solid fa-circle-xmark mr-2"></i>Неправильно. Бал не нараховано (0 балів).
+                    </div>
+                    <p class="text-emerald-900 bg-emerald-100 border border-emerald-400 rounded-xl px-4 py-2">
+                        <strong>Правильна відповідь:</strong> <span class="font-mono">${escapeHtml(slide.options[slide.correct])}</span>
+                    </p>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            }
+
+            updateFooterControls();
+            scheduleFit();
+        }
+
+        /* =========================================================================
+           6. ШАБЛОН СЛАЙДА З ОНЛАЙН-РЕДАКТОРОМ PYTHON (1 СПРОБА)
+           ========================================================================= */
+        function renderPythonSlide(slide) {
+            const setupCount = slide.setupLines.length;
+            const inputLineNum = setupCount + 1;
+
+            return `
+                <div class="slide-card rounded-3xl p-5 sm:p-9 space-y-5 border-indigo-400">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-indigo-100 pb-3">
+                        <span class="bg-indigo-600 text-white font-black text-lg sm:text-xl px-5 py-1.5 rounded-2xl shadow-sm">
+                            <i class="fa-brands fa-python mr-2"></i>Практичне завдання ${slide.taskNum} із 12
+                        </span>
+                        <span class="bg-amber-100 text-amber-950 font-extrabold text-base sm:text-lg px-4 py-1.5 rounded-full border border-amber-300">
+                            Онлайн-редактор Python • +1 бал (1 спроба)
+                        </span>
+                    </div>
+
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 leading-snug">
+                        ${escapeHtml(slide.prompt)}
+                    </h2>
+
+                    <div class="py-ide rounded-2xl overflow-hidden text-slate-100 font-mono">
+                        <div class="bg-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3.5 h-3.5 rounded-full bg-rose-500"></span>
+                                <span class="w-3.5 h-3.5 rounded-full bg-amber-400"></span>
+                                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>
+                                <span class="ml-2 text-sm sm:text-base font-bold text-sky-300">strings.py — Python 3</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-sm">
+                                <span class="text-slate-400 hidden sm:inline mr-1">Вставити:</span>
+                                <button type="button" onclick="insertSnippet('print()')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-bold text-amber-300">print()</button>
+                                <button type="button" onclick="insertSnippet('()')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-bold text-sky-300">( )</button>
+                                <button type="button" onclick="insertSnippet('&quot;&quot;')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-bold text-emerald-300">" "</button>
+                                <button type="button" onclick="insertSnippet('.')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-bold text-purple-300">.</button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 space-y-2.5 text-base sm:text-xl overflow-x-auto">
+                            ${slide.setupLines.map((line, i) => `
+                                <div class="flex items-start gap-4">
+                                    <span class="text-slate-500 select-none w-6 text-right shrink-0">${i + 1}</span>
+                                    <span class="${line.trim().startsWith('#') ? 'text-slate-400 italic' : 'text-sky-200'}">${escapeHtml(line)}</span>
+                                </div>
+                            `).join('')}
+
+                            <div class="flex items-center gap-4">
+                                <span class="text-amber-400 font-black select-none w-6 text-right shrink-0">${inputLineNum}</span>
+                                <input id="py-code-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                                       onkeydown="if(event.key==='Enter'){ runPythonTask(); }"
+                                       class="py-ide-input w-full rounded-xl px-4 py-2.5 text-lg sm:text-2xl font-mono">
+                            </div>
+
+                            ${slide.afterLines.map((line, i) => `
+                                <div class="flex items-start gap-4">
+                                    <span class="text-slate-500 select-none w-6 text-right shrink-0">${inputLineNum + i + 1}</span>
+                                    <span class="text-purple-300">${escapeHtml(line)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="bg-slate-950 px-4 sm:px-5 py-3.5 border-t border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="text-base sm:text-xl flex-1">
+                                <span class="text-slate-400 font-bold">Консоль &gt;&gt;&gt; </span>
+                                <span id="py-console-out" class="text-slate-400">Натисни «Запустити і перевірити»</span>
+                            </div>
+                            <button id="py-run-btn" onclick="runPythonTask()"
+                                    class="btn-interactive bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-sans font-black text-lg sm:text-xl px-6 py-2.5 rounded-xl shadow flex items-center justify-center gap-2 shrink-0">
+                                <i class="fa-solid fa-play"></i>Запустити і перевірити
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="py-empty-warn" class="hidden bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg px-4 py-2 rounded-xl">
+                        <i class="fa-solid fa-keyboard mr-2"></i>Спочатку напиши рядок коду Python у полі редактора!
+                    </div>
+
+                    <div id="task-feedback" class="hidden rounded-2xl p-5 space-y-2 text-lg sm:text-2xl font-bold"></div>
+                </div>
+            `;
+        }
+
+        function insertSnippet(snippet) {
+            const inp = document.getElementById('py-code-input');
+            if (!inp || inp.disabled) return;
+            const start = inp.selectionStart ?? inp.value.length;
+            const end = inp.selectionEnd ?? inp.value.length;
+            inp.value = inp.value.slice(0, start) + snippet + inp.value.slice(end);
+            inp.focus();
+            const cursorOffset = (snippet.endsWith('()') || snippet === '""') ? snippet.length - 1 : snippet.length;
+            inp.setSelectionRange(start + cursorOffset, start + cursorOffset);
+        }
+
+        function runPythonTask() {
+            if (state.answeredSlides[state.currentSlide]) return;
+
+            const inp = document.getElementById('py-code-input');
+            const warn = document.getElementById('py-empty-warn');
+            const code = inp.value.trim();
+
+            if (!code) {
+                warn.classList.remove('hidden');
+                scheduleFit();
+                inp.focus();
+                return;
+            }
+            warn.classList.add('hidden');
+
+            const slide = slides[state.currentSlide];
+            const res = slide.validate(code);
+
+            state.answeredSlides[state.currentSlide] = {
+                isCorrect: res.ok,
+                topicLabel: slide.topicLabel
+            };
+
+            inp.disabled = true;
+            document.getElementById('py-run-btn').disabled = true;
+
+            const consoleOut = document.getElementById('py-console-out');
+            const fb = document.getElementById('task-feedback');
+            fb.classList.remove('hidden');
+
+            if (res.ok) {
+                state.score += 1;
+                document.getElementById('score-val').textContent = state.score;
+                consoleOut.className = 'text-emerald-400 font-bold';
+                consoleOut.textContent = res.output;
+
+                fb.className = 'bg-emerald-50 border-3 border-emerald-500 text-emerald-950 rounded-2xl p-5 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-emerald-700">
+                        <i class="fa-solid fa-circle-check mr-2"></i>Код виконано успішно! +1 бал!
+                    </div>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            } else {
+                consoleOut.className = 'text-rose-400 font-bold';
+                consoleOut.textContent = res.output;
+
+                fb.className = 'bg-rose-50 border-3 border-rose-500 text-rose-950 rounded-2xl p-5 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-rose-700">
+                        <i class="fa-solid fa-circle-xmark mr-2"></i>Код містить помилку. Бал не нараховано (0 балів).
+                    </div>
+                    <p class="text-emerald-950 bg-emerald-100 border border-emerald-400 rounded-xl px-4 py-2">
+                        <strong>Правильний код:</strong> <code class="font-mono font-black">${escapeHtml(slide.correctDisplay)}</code>
+                        &nbsp;→&nbsp; <span class="font-mono text-indigo-800">${escapeHtml(slide.expectedConsole)}</span>
+                    </p>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            }
+
+            updateFooterControls();
+            scheduleFit();
+        }
+
+        /* =========================================================================
+           7. ІНТЕРАКТИВНІ ПРАКТИЧНІ ВІЗУАЛІЗАТОРИ НА ТЕОРЕТИЧНИХ СЛАЙДАХ
+           ========================================================================= */
+
+        // 7.1. Інтерактивна таблиця індексів для "Python" (Слайд 2)
+        function selectIndexCell(idx) {
+            const chars = ['P', 'y', 't', 'h', 'o', 'n'];
+            const neg = idx - 6;
+            for (let i = 0; i < 6; i++) {
+                const f = document.getElementById('idx-fwd-' + i);
+                const c = document.getElementById('idx-chr-' + i);
+                const r = document.getElementById('idx-rev-' + i);
+                if (!f) return;
+                const active = i === idx;
+                f.className = active ? 'p-2 cursor-pointer bg-amber-200 text-amber-950 font-black' : 'p-2 cursor-pointer hover:bg-sky-100';
+                c.className = active ? 'p-2 cursor-pointer bg-orange-500 text-white font-black' : 'p-2 cursor-pointer font-black text-slate-950 hover:bg-sky-300';
+                r.className = active ? 'p-2 cursor-pointer bg-emerald-200 text-emerald-950 font-black' : 'p-2 cursor-pointer hover:bg-sky-100';
+            }
+            const out = document.getElementById('idx-live-readout');
+            if (out) {
+                out.textContent = `s[${idx}] == s[${neg}] == "${chars[idx]}"`;
+            }
+        }
+
+        // 7.2. Посимвольний лічильник len() (Слайд 5)
+        function renderLenDemo(presetIdx) {
+            const samples = [
+                { str: 'Привіт, світ!', note: '6 літер + 1 кома + 1 пробіл + 4 літери + 1 знак оклику = 13' },
+                { str: 'Python 3.12', note: '6 літер + 1 пробіл + 3 цифри + 1 крапка = 11' },
+                { str: 'А, Б!', note: '2 літери + 1 кома + 1 пробіл + 1 знак оклику = 5' }
+            ];
+            samples.forEach((_, i) => {
+                const b = document.getElementById('lenbtn-' + i);
+                if (!b) return;
+                b.className = i === presetIdx
+                    ? 'btn-interactive bg-sky-600 text-white border-2 border-sky-700 font-black text-sm sm:text-base px-3 py-1 rounded-xl shadow'
+                    : 'btn-interactive bg-white text-sky-900 border-2 border-sky-300 font-black text-sm sm:text-base px-3 py-1 rounded-xl';
+            });
+            const s = samples[presetIdx];
+            const box = document.getElementById('len-demo-tiles');
+            const stats = document.getElementById('len-demo-stats');
+            if (!box) return;
+
+            box.innerHTML = Array.from(s.str).map((ch, i) => {
+                const isSpace = ch === ' ';
+                const isLetter = /\p{L}/u.test(ch);
+                const cls = isSpace
+                    ? 'bg-amber-100 border-amber-500 text-amber-900'
+                    : (isLetter ? 'bg-white border-sky-500 text-slate-950' : 'bg-rose-100 border-rose-500 text-rose-900');
+                return `
+                    <div class="flex flex-col items-center">
+                        <span class="text-xs font-mono font-bold text-slate-500">${i + 1}</span>
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 border-2 rounded-xl flex items-center justify-center font-mono font-black text-base sm:text-xl ${cls}">
+                            ${isSpace ? '␣' : escapeHtml(ch)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            stats.innerHTML = `len(<span class="font-mono text-emerald-700">"${escapeHtml(s.str)}"</span>) = <span class="font-mono font-black text-purple-800">${s.str.length}</span> &nbsp;(${s.note})`;
+        }
+
+        // 7.3. Інтерактивний нормалізатор upper() / lower() (Слайд 7)
+        function renderCaseDemo(idx) {
+            const words = ['Так', 'тАк', 'Код-9А', 'PyThOn!'];
+            words.forEach((_, i) => {
+                const b = document.getElementById('casebtn-' + i);
+                if (!b) return;
+                b.className = i === idx
+                    ? 'btn-interactive bg-orange-600 text-white border-2 border-orange-700 font-mono font-bold text-sm sm:text-base px-3 py-1 rounded-xl shadow'
+                    : 'btn-interactive bg-white text-slate-800 border-2 border-slate-300 font-mono font-bold text-sm sm:text-base px-3 py-1 rounded-xl';
+            });
+            const w = words[idx];
+            const out = document.getElementById('case-demo-out');
+            if (out) {
+                out.innerHTML = `
+                    <span class="bg-orange-100 border-2 border-orange-400 text-orange-950 px-3 py-1 rounded-xl">.upper() → "${escapeHtml(w.toUpperCase())}"</span>
+                    <span class="bg-sky-100 border-2 border-sky-400 text-sky-950 px-3 py-1 rounded-xl">.lower() → "${escapeHtml(w.toLowerCase())}"</span>
+                `;
+            }
+        }
+
+        // 7.4. Інтерактивний тренажер capitalize() (Слайд 9)
+        function renderCapDemo(idx) {
+            const words = ['оЛЕКСАНДР', 'пРиВіТ СвІт', '1привіт', ' кИЇВ'];
+            words.forEach((_, i) => {
+                const b = document.getElementById('capbtn-' + i);
+                if (!b) return;
+                b.className = i === idx
+                    ? 'btn-interactive bg-amber-600 text-white border-2 border-amber-700 font-mono font-bold text-sm sm:text-base px-3 py-1 rounded-xl shadow'
+                    : 'btn-interactive bg-white text-amber-950 border-2 border-amber-300 font-mono font-bold text-sm sm:text-base px-3 py-1 rounded-xl';
+            });
+            const w = words[idx];
+            const res = w.length ? w[0].toUpperCase() + w.slice(1).toLowerCase() : '';
+            const out = document.getElementById('cap-demo-out');
+            if (out) {
+                out.textContent = `"${w}".capitalize() → "${res}"`;
+            }
+        }
+
+        // 7.5. Інтерактивний демонстратор replace() (Слайд 11)
+        function renderReplaceDemo(mode) {
+            ['all', 'one', 'case'].forEach(m => {
+                const b = document.getElementById('repbtn-' + m);
+                if (!b) return;
+                b.className = m === mode
+                    ? 'btn-interactive bg-emerald-600 text-white border-2 border-emerald-700 font-mono font-bold text-xs sm:text-base px-3 py-1 rounded-xl shadow'
+                    : 'btn-interactive bg-white text-emerald-950 border-2 border-emerald-300 font-mono font-bold text-xs sm:text-base px-3 py-1 rounded-xl';
+            });
+            const out = document.getElementById('rep-demo-out');
+            if (!out) return;
+            if (mode === 'all') {
+                out.innerHTML = 'Я люблю <span class="bg-emerald-200 text-emerald-950 px-1.5 rounded">Пайтон</span>. <span class="bg-emerald-200 text-emerald-950 px-1.5 rounded">Пайтон</span> дуже цікавий. <span class="block font-sans text-sm text-emerald-800 mt-1">Замінено всі 2 входження!</span>';
+            } else if (mode === 'one') {
+                out.innerHTML = 'Я люблю <span class="bg-emerald-200 text-emerald-950 px-1.5 rounded">Пайтон</span>. <span class="bg-amber-100 text-slate-800 px-1.5 rounded">Python</span> дуже цікавий. <span class="block font-sans text-sm text-amber-800 mt-1">Третій аргумент 1 замінив тільки перше входження!</span>';
+            } else {
+                out.innerHTML = 'Я люблю Python. Python дуже цікавий. <span class="block font-sans text-sm text-rose-700 mt-1">Змін немає: метод чутливий до регістру ("python" ≠ "Python")!</span>';
+            }
+        }
+
+        // 7.6. Інтерактивна схема split() (Слайд 14)
+        function renderSplitDemo(mode) {
+            ['space', 'csv'].forEach(m => {
+                const b = document.getElementById('spbtn-' + m);
+                if (!b) return;
+                b.className = m === mode
+                    ? 'btn-interactive bg-sky-600 text-white border-2 border-sky-700 font-mono font-bold text-sm sm:text-base px-3 py-1 rounded-xl shadow'
+                    : 'btn-interactive bg-white text-sky-900 border-2 border-sky-300 font-mono font-bold text-sm sm:text-base px-3 py-1 rounded-xl';
+            });
+            const vis = document.getElementById('split-demo-vis');
+            if (!vis) return;
+
+            const src = mode === 'space' ? 'Привіт   як справи' : 'Олена,9-А,11,12';
+            const parts = mode === 'space' ? ['Привіт', 'як', 'справи'] : ['Олена', '9-А', '11', '12'];
+            vis.innerHTML = `
+                <div class="bg-white border-2 border-slate-400 rounded-xl px-3.5 py-2 font-mono font-bold text-base sm:text-lg text-emerald-800">"${src}"</div>
+                <i class="fa-solid fa-arrow-right text-orange-500 text-xl rotate-90 sm:rotate-0"></i>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <span class="font-mono font-black text-xl text-slate-600">[</span>
+                    ${parts.map((p, i) => `
+                        <span class="bg-sky-100 border-2 border-sky-500 text-sky-950 font-mono font-black text-base sm:text-lg px-3 py-1 rounded-xl">
+                            <span class="text-xs text-sky-600 mr-1">${i}:</span>'${p}'
+                        </span>
+                    `).join('')}
+                    <span class="font-mono font-black text-xl text-slate-600">]</span>
+                </div>
+            `;
+        }
+
+        // 7.7. Інтерактивний очищувач strip / lstrip / rstrip (Слайд 16)
+        function renderStripDemo(mode) {
+            ['strip', 'lstrip', 'rstrip'].forEach(m => {
+                const b = document.getElementById('stbtn-' + m);
+                if (!b) return;
+                b.className = m === mode
+                    ? 'btn-interactive bg-amber-600 text-white border-2 border-amber-700 font-mono font-bold text-xs sm:text-sm px-2.5 py-1 rounded-lg shadow'
+                    : 'btn-interactive bg-white text-amber-950 border-2 border-amber-300 font-mono font-bold text-xs sm:text-sm px-2.5 py-1 rounded-lg';
+            });
+            const out = document.getElementById('strip-demo-out');
+            if (!out) return;
+            if (mode === 'strip') {
+                out.innerHTML = '<span class="line-through text-rose-400">аааааа</span><span class="text-emerald-800 bg-emerald-100 px-1.5 rounded">банани</span><span class="line-through text-rose-400">.....</span> → "банани"';
+            } else if (mode === 'lstrip') {
+                out.innerHTML = '<span class="line-through text-rose-400">аааааа</span><span class="text-emerald-800 bg-emerald-100 px-1.5 rounded">банани.....</span> → "банани....."';
+            } else {
+                out.innerHTML = '<span class="text-emerald-800 bg-emerald-100 px-1.5 rounded">аааааабанани</span><span class="line-through text-rose-400">.....</span> → "аааааабанани"';
+            }
+        }
+
+        // 7.8. Інтерактивний сканер isalpha() (Слайд 19)
+        function renderAlphaDemo(idx) {
+            const list = ['Привіт', 'Python3', 'Привіт!', 'Анна Марія', ''];
+            list.forEach((_, i) => {
+                const b = document.getElementById('albtn-' + i);
+                if (!b) return;
+                b.className = i === idx
+                    ? 'btn-interactive bg-emerald-600 text-white border-2 border-emerald-700 font-mono font-bold text-xs sm:text-base px-3 py-1 rounded-xl shadow'
+                    : 'btn-interactive bg-white text-emerald-950 border-2 border-emerald-300 font-mono font-bold text-xs sm:text-base px-3 py-1 rounded-xl';
+            });
+            const s = list[idx];
+            const vis = document.getElementById('alpha-demo-vis');
+            if (!vis) return;
+
+            if (s === '') {
+                vis.innerHTML = `
+                    <span class="bg-rose-100 border-2 border-rose-500 text-rose-900 font-bold text-base sm:text-lg px-4 py-1.5 rounded-xl">Порожній рядок не містить літер</span>
+                    <span class="font-mono font-black text-xl text-rose-700">→ False</span>
+                `;
+                return;
+            }
+            const chars = Array.from(s);
+            const allLetters = chars.every(ch => /\p{L}/u.test(ch));
+            vis.innerHTML = chars.map(ch => {
+                const ok = /\p{L}/u.test(ch);
+                return `<span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 font-mono font-black text-base sm:text-xl flex items-center justify-center ${ok ? 'bg-emerald-100 border-emerald-500 text-emerald-950' : 'bg-rose-200 border-rose-600 text-rose-950'}">${ch === ' ' ? '␣' : escapeHtml(ch)}</span>`;
+            }).join('') + `
+                <span class="ml-2 font-mono font-black text-xl px-3.5 py-1 rounded-xl border-2 ${allLetters ? 'bg-emerald-600 border-emerald-700 text-white' : 'bg-rose-600 border-rose-700 text-white'}">
+                    → ${allLetters ? 'True' : 'False'}
+                </span>
+            `;
+        }
+
+        // 7.9. Інтерактивна лінійка пошуку find() (Слайд 21)
+        function renderFindDemo(idx) {
+            const text = 'Мені подобається Python';
+            const cases = [
+                { sub: 'Python', start: 0, end: text.length, found: 17, len: 6 },
+                { sub: 'Мені', start: 4, end: 10, found: -1, len: 4 },
+                { sub: 'Java', start: 0, end: text.length, found: -1, len: 4 },
+                { sub: 'подоб', start: 0, end: text.length, found: 5, len: 5 }
+            ];
+            cases.forEach((_, i) => {
+                const b = document.getElementById('fbtn-' + i);
+                if (!b) return;
+                b.className = i === idx
+                    ? 'btn-interactive bg-sky-600 text-white border-2 border-sky-700 font-mono font-bold text-xs sm:text-sm px-2.5 py-1 rounded-lg shadow'
+                    : 'btn-interactive bg-white text-sky-900 border-2 border-sky-300 font-mono font-bold text-xs sm:text-sm px-2.5 py-1 rounded-lg';
+            });
+
+            const c = cases[idx];
+            const resEl = document.getElementById('find-demo-res');
+            const ruler = document.getElementById('find-ruler');
+            if (!ruler) return;
+
+            resEl.textContent = c.found >= 0 ? `Знайдено → індекс ${c.found}` : 'Не знайдено → -1';
+            resEl.className = c.found >= 0
+                ? 'font-mono font-black text-sm sm:text-base px-3 py-1 rounded-lg border-2 bg-emerald-100 border-emerald-500 text-emerald-950'
+                : 'font-mono font-black text-sm sm:text-base px-3 py-1 rounded-lg border-2 bg-rose-100 border-rose-500 text-rose-950';
+
+            ruler.innerHTML = Array.from(text).map((ch, i) => {
+                const inWindow = i >= c.start && i < c.end;
+                const isMatch = c.found >= 0 && i >= c.found && i < c.found + c.len;
+                const isStart = c.found >= 0 && i === c.found;
+                let cellCls = 'bg-slate-100 border-slate-300 text-slate-400';
+                if (isStart) cellCls = 'bg-orange-500 border-orange-700 text-white scale-110 shadow';
+                else if (isMatch) cellCls = 'bg-emerald-200 border-emerald-600 text-emerald-950';
+                else if (inWindow) cellCls = 'bg-white border-sky-400 text-slate-900';
+
+                return `
+                    <div class="flex flex-col items-center">
+                        <span class="text-[10px] sm:text-xs font-bold ${isStart ? 'text-orange-700 font-black' : 'text-slate-500'}">${i}</span>
+                        <div class="w-6 h-7 sm:w-7 sm:h-8 rounded-md border-2 flex items-center justify-center text-xs sm:text-sm font-black transition ${cellCls}">
+                            ${ch === ' ' ? '␣' : escapeHtml(ch)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================================
+           8. ФІНАЛЬНИЙ СЛАЙД: ПІДСУМОК УРОКУ ТА РЕКОМЕНДАЦІЇ
+           ========================================================================= */
+        function buildSummarySlide() {
+            const fullName = `${state.firstName} ${state.lastName}`.trim() || 'Учень';
+            const score = state.score;
+
+            const mistakes = Object.values(state.answeredSlides)
+                .filter(a => !a.isCorrect)
+                .map(a => a.topicLabel);
+
+            let levelTitle = '';
+            let levelColor = '';
+            let wishText = '';
+
+            if (score >= 10) {
+                levelTitle = 'Високий рівень';
+                levelColor = 'bg-emerald-100 text-emerald-900 border-emerald-500';
+                wishText = `Чудова робота, ${state.firstName}! Опанувавши методи для роботи з рядками, ти зробив(ла) ще один упевнений крок до того, щоб писати зручніші й «розумніші» програми на Python!`;
+            } else if (score >= 7) {
+                levelTitle = 'Достатній рівень';
+                levelColor = 'bg-sky-100 text-sky-900 border-sky-500';
+                wishText = `Гарний результат, ${state.firstName}! Ти добре знаєш методи рядків Python. Повтори пункти з рекомендацій нижче — і легко вийдеш на максимальні 12 балів!`;
+            } else if (score >= 4) {
+                levelTitle = 'Середній рівень';
+                levelColor = 'bg-amber-100 text-amber-900 border-amber-500';
+                wishText = `Непоганий початок, ${state.firstName}! Пам’ятай, що текст у програмуванні — це такі ж дані, як і числа. Переглянь ще раз приклади методів і спробуй покращити результат.`;
+            } else {
+                levelTitle = 'Початковий рівень';
+                levelColor = 'bg-rose-100 text-rose-900 border-rose-500';
+                wishText = `Не засмучуйся, ${state.firstName}! Рядки в Python — потужний інструмент, який легко опанувати з практикою. Онови сторінку, пограйся з інтерактивними прикладами та спробуй знову!`;
+            }
+
+            const recommendationHtml = mistakes.length > 0
+                ? `<div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5">
+                        <p class="text-lg sm:text-xl font-black text-amber-950 mb-2">
+                            <i class="fa-solid fa-compass mr-2 text-amber-600"></i>Рекомендуємо повторити такі підтеми:
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            ${[...new Set(mistakes)].map(m => `<span class="bg-white border border-amber-400 text-amber-950 font-bold text-base sm:text-lg px-3.5 py-1 rounded-xl">${escapeHtml(m)}</span>`).join('')}
+                        </div>
+                   </div>`
+                : `<div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-black text-emerald-900">
+                        <i class="fa-solid fa-crown text-amber-500 mr-2"></i>Жодної помилки! Усі 12 завдань виконано бездоганно!
+                   </div>`;
+
+            return `
+                <div class="slide-card rounded-3xl p-6 sm:p-9 space-y-5 border-emerald-400">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-5 bg-gradient-to-r from-orange-50 via-amber-50 to-emerald-50 border-2 border-orange-300 rounded-3xl p-5 sm:p-6">
+                        <div class="flex items-center gap-4">
+                            <div class="space-y-1.5 text-center md:text-left">
+                                <span class="inline-block bg-orange-600 text-white font-black text-base px-4 py-1 rounded-full uppercase">Підсумок уроку • Тема 3</span>
+                                <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900">${escapeHtml(fullName)}</h2>
+                                <span class="inline-block border-2 font-black text-lg sm:text-xl px-4 py-1 rounded-xl ${levelColor}">${levelTitle}</span>
+                            </div>
+                        </div>
+                        <div class="bg-white border-4 border-emerald-500 rounded-3xl px-8 py-4 text-center shadow-md shrink-0">
+                            <div class="text-base font-black text-slate-500 uppercase">Твій результат</div>
+                            <div class="text-5xl sm:text-6xl font-black text-emerald-700 leading-none mt-1">${score} <span class="text-3xl text-slate-400">/ 12</span></div>
+                            <div class="text-sm font-extrabold text-emerald-800 mt-1">балів</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-orange-600"></i>
+                            Про що ми сьогодні говорили:
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-base sm:text-lg font-bold">
+                            <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 space-y-1">
+                                <div class="text-xl font-black text-sky-900">Індексація та довжина</div>
+                                <p class="text-slate-800">Тип <code class="font-mono">str</code>, пряма (<code class="font-mono">0, 1...</code>) і зворотна (<code class="font-mono">-1, -2...</code>) нумерація, функція <code class="font-mono">len(text)</code>.</p>
+                            </div>
+                            <div class="bg-orange-50 border-2 border-orange-300 rounded-2xl p-4 space-y-1">
+                                <div class="text-xl font-black text-orange-900">Регістр і заміна</div>
+                                <p class="text-slate-800"><code class="font-mono">upper()</code>, <code class="font-mono">lower()</code>, <code class="font-mono">capitalize()</code> та чутливий до регістру <code class="font-mono">replace(a, b)</code>.</p>
+                            </div>
+                            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 space-y-1">
+                                <div class="text-xl font-black text-emerald-900">Парсинг, очищення, пошук</div>
+                                <p class="text-slate-800"><code class="font-mono">split()</code>, <code class="font-mono">strip()</code> / <code class="font-mono">lstrip()</code> / <code class="font-mono">rstrip()</code>, <code class="font-mono">isalpha()</code> та <code class="font-mono">find(sub)</code>.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-bold text-sky-950 leading-relaxed">
+                        <i class="fa-solid fa-sparkles text-amber-500 mr-2"></i>${escapeHtml(wishText)}
+                    </div>
+
+                    ${recommendationHtml}
+
+                    <div class="flex justify-center pt-1">
+                        <button onclick="window.location.reload()" class="btn-interactive bg-slate-900 hover:bg-slate-800 text-white font-black text-xl sm:text-2xl px-8 py-3.5 rounded-2xl shadow-lg flex items-center gap-3">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            Оновити сторінку та пройти спочатку
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =========================================================================
+           9. ЛОГІКА НАВІГАЦІЇ (ВИКЛЮЧНО ВПЕРЕД)
+           ========================================================================= */
+        function handleNameInput() {
+            state.firstName = document.getElementById('inp-firstname').value.trim();
+            state.lastName = document.getElementById('inp-lastname').value.trim();
+            const errEl = document.getElementById('intro-error');
+            if (errEl && !errEl.classList.contains('hidden')) {
+                errEl.classList.add('hidden');
+                scheduleFit();
+            }
+            updateFooterControls();
+        }
+
+        function updateFooterControls() {
+            const slide = slides[state.currentSlide];
+            const nextBtn = document.getElementById('next-btn');
+            const nextLabel = document.getElementById('next-btn-label');
+            const hint = document.getElementById('footer-hint');
+            const footer = document.getElementById('lesson-footer');
+
+            if (slide.type === 'summary') {
+                footer.classList.add('hidden');
+                return;
+            }
+            footer.classList.remove('hidden');
+
+            if (slide.type === 'intro') {
+                nextLabel.textContent = 'Розпочати урок';
+                nextBtn.disabled = false;
+                hint.innerHTML = '';
+            } else if (slide.type === 'choice' || slide.type === 'python') {
+                const answered = Boolean(state.answeredSlides[state.currentSlide]);
+                nextBtn.disabled = !answered;
+                nextLabel.textContent = state.currentSlide === slides.length - 2 ? 'До підсумку' : 'Далі';
+                hint.innerHTML = answered
+                    ? `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>Завдання зараховано. Натисни «Далі», щоб продовжити.</span>`
+                    : `<i class="fa-solid fa-hand text-amber-500"></i><span>Спочатку виконай завдання на цьому слайді (1 спроба).</span>`;
+            } else {
+                nextBtn.disabled = false;
+                nextLabel.textContent = 'Далі';
+                hint.innerHTML = '';
+            }
+        }
+
+        function goNextSlide() {
+            const slide = slides[state.currentSlide];
+
+            if (slide.type === 'intro') {
+                const fn = document.getElementById('inp-firstname').value.trim();
+                const ln = document.getElementById('inp-lastname').value.trim();
+                if (!fn || !ln) {
+                    document.getElementById('intro-error').classList.remove('hidden');
+                    scheduleFit();
+                    if (!fn) document.getElementById('inp-firstname').focus();
+                    else document.getElementById('inp-lastname').focus();
+                    return;
+                }
+                state.firstName = fn;
+                state.lastName = ln;
+            }
+
+            if ((slide.type === 'choice' || slide.type === 'python') && !state.answeredSlides[state.currentSlide]) {
+                return;
+            }
+
+            if (state.currentSlide < slides.length - 1) {
+                state.currentSlide += 1;
+                renderCurrentSlide();
+            }
+        }
+
+        /* =========================================================================
+           10. АВТОМАТИЧНИЙ МАКСИМАЛЬНИЙ РОЗМІР ШРИФТУ ПІД ЕКРАН (БІНАРНИЙ ПОШУК)
+           ========================================================================= */
+        let fitRafId = null;
+        let fitTimers = [];
+
+        function scheduleFit() {
+            fitSlideToViewport();
+            if (fitRafId) cancelAnimationFrame(fitRafId);
+            fitTimers.forEach(t => clearTimeout(t));
+            fitTimers = [];
+
+            fitRafId = requestAnimationFrame(() => {
+                fitSlideToViewport();
+                fitRafId = requestAnimationFrame(() => {
+                    fitSlideToViewport();
+                    fitRafId = null;
+                });
+            });
+
+            fitTimers.push(setTimeout(() => fitSlideToViewport(), 80));
+            fitTimers.push(setTimeout(() => fitSlideToViewport(), 240));
+        }
+
+        function fitSlideToViewport() {
+            const viewport = document.getElementById('slide-viewport');
+            const container = document.getElementById('slide-container');
+            if (!viewport || !container) return;
+
+            const card = container.firstElementChild;
+            if (!card) return;
+
+            const vStyle = window.getComputedStyle(viewport);
+            const padY = parseFloat(vStyle.paddingTop) + parseFloat(vStyle.paddingBottom);
+            const padX = parseFloat(vStyle.paddingLeft) + parseFloat(vStyle.paddingRight);
+            const availH = Math.max(180, viewport.clientHeight - padY - 4);
+            const contentW = Math.max(240, viewport.clientWidth - padX);
+            const scrollBlocks = card.querySelectorAll('.overflow-x-auto');
+
+            viewport.style.overflowY = 'hidden';
+            viewport.classList.add('items-center');
+            viewport.classList.remove('items-start');
+
+            // Бінарний пошук максимально великого базового font-size, за якого слайд повністю вміщається на екрані
+            let low = 8.0;
+            let high = 44.0;
+            let best = low;
+
+            for (let i = 0; i < 16; i++) {
+                const mid = (low + high) / 2;
+                document.documentElement.style.fontSize = mid.toFixed(2) + 'px';
+
+                const cardH = Math.max(card.offsetHeight, card.scrollHeight + 6);
+                const fitsH = cardH <= availH;
+                const fitsW = (card.scrollWidth <= card.clientWidth + 1) && (card.offsetWidth <= contentW + 1);
+
+                let fitsInner = true;
+                if (mid > 12.5) {
+                    for (let j = 0; j < scrollBlocks.length; j++) {
+                        if (scrollBlocks[j].scrollWidth > scrollBlocks[j].clientWidth + 2) {
+                            fitsInner = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (fitsH && fitsW && fitsInner) {
+                    best = mid;
+                    low = mid;
+                } else {
+                    high = mid;
+                }
+            }
+
+            document.documentElement.style.fontSize = best.toFixed(2) + 'px';
+
+            const finalH = Math.max(card.offsetHeight, card.scrollHeight + 6);
+            if (finalH > availH + 2) {
+                viewport.style.overflowY = 'auto';
+                viewport.classList.remove('items-center');
+                viewport.classList.add('items-start');
+            } else {
+                viewport.style.overflowY = 'hidden';
+                viewport.classList.add('items-center');
+                viewport.classList.remove('items-start');
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.addEventListener('resize', () => {
+            scheduleFit();
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            setTimeout(scheduleFit, 60);
+        });
+
+        window.onload = function () {
+            const viewport = document.getElementById('slide-viewport');
+            if (window.ResizeObserver && viewport) {
+                const ro = new ResizeObserver(() => fitSlideToViewport());
+                ro.observe(viewport);
+            }
+            renderCurrentSlide();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => scheduleFit());
+            }
+        };
+    </script>
+</body>
+</html>
